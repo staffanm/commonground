@@ -1,0 +1,21 @@
+# commonground.tomtebo.org: a static site. Certbot adds the TLS lines and the redirect from port 80.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name commonground.tomtebo.org;
+
+    # deploy/update-site.sh copies the `deploy` branch here.
+    root /home/staffan/sites/commonground.tomtebo.org;
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # The file names have no content hash, so the browser must revalidate each file.
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
