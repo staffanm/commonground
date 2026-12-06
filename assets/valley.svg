@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="land" x1="150" y1="70" x2="480" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#add07e"/><stop offset="1" stop-color="#679a56"/></linearGradient>
+    <g id="tree"><ellipse cy="12" rx="25" ry="10" fill="#537d59" opacity=".15"/><rect x="-4" y="-44" width="8" height="57" rx="4" fill="#a78165"/><path d="M-30-47C-31-85 21-101 33-61C55-27 4-13-7-28C-25-14-50-36-30-47Z" fill="#347448"/><ellipse cx="-10" cy="-61" rx="21" ry="24" fill="#6aa14c"/></g>
+    <g id="flower"><path d="M0 0v12" stroke="#6e9168" stroke-width="3"/><circle r="8" fill="#df9666"/><circle r="3" fill="#fff2bd"/></g>
+  </defs>
+  <circle cx="475" cy="65" r="37" fill="#f4d38b"/>
+  <path d="M71 101h76m-52-12h25M515 130h60m-42-10h18" stroke="#fffdf5" stroke-width="11" stroke-linecap="round"/>
+  <ellipse cx="322" cy="320" rx="257" ry="32" fill="#6b8060" opacity=".10"/>
+  <path d="M49 218 297 95 590 225v36L339 365 49 252Z" fill="#cfb798"/>
+  <path d="M49 218 297 95 590 225 339 330Z" fill="url(#land)"/>
+  <path d="M284 104c-46 61 88 71 29 111s-15 58 34 111l61-26c-56-32-82-47-45-83s-67-61-32-96Z" fill="#459e9d"/>
+  <path d="m300 151 20 9m2 47-17 8m41 67 15 9" stroke="#d6eeeb" stroke-width="4" stroke-linecap="round"/>
+  <path d="m230 224 112 48" stroke="#d9c7a6" stroke-width="22"/>
+  <path d="m280 240 48 20m-51-31 50 21" stroke="#b18c69" stroke-width="5" stroke-linecap="round"/>
+  <path d="m165 171 53-27 55 26v63l-54 25-54-25Z" fill="#f4e3bf"/>
+  <path d="m219 194 54-24v63l-54 25Z" fill="#dfcda8"/>
+  <path d="m149 174 67-70 74 68-70 34Z" fill="#c5744e"/>
+  <path d="m216 104 74 68-70 34Z" fill="#a4533c"/>
+  <path d="m175 183 14 7v21l-14-7Zm57 11 15-7v21l-15 7Z" fill="#87b5b4"/>
+  <path d="m198 226 13 6v22l-13-7Z" fill="#b58a6a"/>
+  <path d="m398 193 38-18 44 19v51l-41 19-41-20Z" fill="#f6ecd5"/>
+  <path d="m439 213 41-19v51l-41 19Z" fill="#e2d7be"/>
+  <path d="m383 193 52-57 60 59-57 26Z" fill="#478d78"/>
+  <path d="m435 136 60 59-57 26Z" fill="#286e60"/>
+  <path d="m409 207 11 5v17l-11-5Zm40 11 12-6v17l-12 6Z" fill="#8ebcbd"/>
+  <use href="#tree" x="116" y="216"/><use href="#tree" x="360" y="141" transform="translate(72 29) scale(.8)"/><use href="#tree" x="515" y="244"/>
+  <use href="#tree" x="225" y="286" transform="translate(67 85) scale(.7)"/>
+  <use href="#flower" x="154" y="247"/><use href="#flower" x="171" y="255"/><use href="#flower" x="462" y="280"/><use href="#flower" x="481" y="272"/>
+  <path d="m90 232 5-7 6 9m436 14 5-7 5 7m-169 53 5-7 5 7" stroke="#7c9f70" stroke-width="3" stroke-linecap="round"/>
+</svg>

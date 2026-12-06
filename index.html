@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f5e9" />
+  <title>Common Ground · A little room to grow</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Viewport -->
+  <main id="viewport" aria-label="Your valley. Click to inspect, drag to pan, or select a building to place. Use WASD to pan and Q or E to rotate."></main>
+
+  <!-- Top HUD Bar -->
+  <header id="top-bar" class="glass">
+    <div class="brand-group">
+      <div class="brand">
+        <span class="brand-leaf" aria-hidden="true">🌱</span>
+        <div>
+          <h1>Common Ground</h1>
+          <span id="date-display" class="sub-label">Year 1 · Month 1</span>
+        </div>
+      </div>
+      <div class="speed-controls" title="Simulation Speed">
+        <button class="spd-btn" aria-pressed="false" data-speed="0" title="Pause (Space)">⏸</button>
+        <button class="spd-btn active" aria-pressed="true" data-speed="1" title="Normal Speed">1×</button>
+        <button class="spd-btn" aria-pressed="false" data-speed="2" title="Fast Speed">2×</button>
+        <button class="spd-btn" aria-pressed="false" data-speed="4" title="Ultra Speed">4×</button>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-pill" title="City Treasury & Monthly Net">
+        <span class="stat-icon">💰</span>
+        <div>
+          <div id="stat-money" class="stat-val">$20,000</div>
+          <div id="stat-net" class="stat-sub">+$0/mo</div>
+        </div>
+      </div>
+      <div class="stat-pill" title="Citizens & Jobs">
+        <span class="stat-icon">👥</span>
+        <div>
+          <div id="stat-pop" class="stat-val">0</div>
+          <div id="stat-jobs" class="stat-sub">0 jobs</div>
+        </div>
+      </div>
+      <div class="stat-pill" id="pill-power" title="Power Supply / Demand">
+        <span class="stat-icon">⚡</span>
+        <div>
+          <div id="stat-power" class="stat-val">0 / 0</div>
+          <div class="stat-sub">Power</div>
+        </div>
+      </div>
+      <div class="stat-pill" id="pill-water" title="Water Supply / Demand">
+        <span class="stat-icon">💧</span>
+        <div>
+          <div id="stat-water" class="stat-val">0 / 0</div>
+          <div class="stat-sub">Water</div>
+        </div>
+      </div>
+      <div class="stat-pill" id="pill-transit" title="Public Transit Share & Car Parking Supply / Demand">
+        <span class="stat-icon">🚇</span>
+        <div>
+          <div id="stat-transit" class="stat-val">0%</div>
+          <div id="stat-parking" class="stat-sub">🅿️ 0 / 0</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="top-actions" aria-label="City actions">
+      <button id="btn-panels" class="action-btn" aria-expanded="false" aria-controls="left-panel right-panel">🌿 Valley</button>
+      <button id="btn-help" class="action-btn" title="How to play">📖 Guide</button>
+      <button id="btn-council" class="action-btn" aria-haspopup="dialog">👥 Council <span id="council-count" class="council-count hidden">0</span></button>
+      <button id="btn-budget" class="action-btn">📊 Budget</button>
+      <button id="btn-save" class="action-btn" title="Save this valley now (it is also saved every game month)">💾 Save</button>
+      <button id="btn-newmap" class="action-btn" title="Open another saved valley or start a new one">🗺️ Valleys</button>
+    </nav>
+  </header>
+
+  <!-- Left Side Panel: RCI, Overlays, Camera -->
+  <aside id="left-panel" aria-label="Planning tools">
+    <div class="panel-card glass">
+      <div class="panel-title">Room to grow <span class="title-flower">✿</span></div>
+      <div class="rci-chart">
+        <div class="rci-row" data-demand="r">
+          <span>Homes</span>
+          <div class="rci-track"><div id="rci-r" class="rci-bar r-bar"></div></div>
+          <strong id="rci-r-val"></strong>
+        </div>
+        <div class="rci-row" data-demand="c">
+          <span>Shops</span>
+          <div class="rci-track"><div id="rci-c" class="rci-bar c-bar"></div></div>
+          <strong id="rci-c-val"></strong>
+        </div>
+        <div class="rci-row" data-demand="i">
+          <span>Industry</span>
+          <div class="rci-track"><div id="rci-i" class="rci-bar i-bar"></div></div>
+          <strong id="rci-i-val"></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card glass">
+      <div class="panel-title">A closer look</div>
+      <div id="overlay-list" class="overlay-list" role="group" aria-label="Map layers"></div>
+      <div id="overlay-legend" class="overlay-legend hidden"></div>
+      <div id="recent-incident-key" class="recent-incident-key hidden" aria-label="Recent incident markers"></div>
+    </div>
+
+    <details class="panel-card glass camera-card">
+      <summary class="panel-title">Around the valley</summary>
+      <div class="cam-grid">
+        <button id="btn-cam-mode" class="cam-btn wide" title="Toggle Isometric / Perspective 3D">📐 Isometric</button>
+        <button id="btn-rot-l" class="cam-btn" title="Rotate Left (Q)">↺ Q</button>
+        <button id="btn-rot-r" class="cam-btn" title="Rotate Right (E)">↻ E</button>
+        <button id="btn-zoom-in" class="cam-btn" title="Zoom In">+</button>
+        <button id="btn-zoom-out" class="cam-btn" title="Zoom Out">−</button>
+        <button id="btn-cam-reset" class="cam-btn wide" title="Reset Camera (R)">🎯 Reset View</button>
+        <button id="btn-fullscreen" class="cam-btn wide" title="Fill the whole screen (F11)">⛶ Full screen</button>
+      </div>
+      <div class="cam-hint"><kbd>WASD</kbd> / Drag: Pan<br><kbd>Q</kbd> <kbd>E</kbd>: Rotate · Scroll: Zoom</div>
+    </details>
+  </aside>
+
+  <!-- Right Side Panel: Biodiversity & Tile Inspector -->
+  <aside id="right-panel" aria-label="Valley wellbeing">
+    <div class="panel-card glass health-card">
+      <div class="panel-title">A happy little balance <span class="title-note">click a score to see why</span></div>
+      <div id="pillar-rows" class="score-list" title="All three pillars must thrive together"></div>
+      <div id="goal-line" class="goal-line"></div>
+    </div>
+    <div class="panel-card glass">
+      <div class="panel-title">Wild at heart <span class="title-note">the four parts of Nature</span></div>
+      <div id="eco-rows" class="score-list"></div>
+      <div class="eco-meta">
+        <span>🌳 Canopy: <strong id="eco-canopy">0%</strong></span>
+        <span id="eco-water-wrap">💧 Water: <strong id="eco-water">100%</strong></span>
+        <span title="Connected green habitats multiply local biodiversity">🔗 Best corridor: <strong id="eco-corridor">0</strong></span>
+      </div>
+      <div id="corridor-hint" class="corridor-hint">
+        Link Forests, Meadows, Wetlands, Parks &amp; Rivers (use <strong>Green Avenues</strong> to cross roads) to form wildlife corridors and multiply biodiversity!
+      </div>
+    </div>
+
+    <div id="inspector-card" class="panel-card glass hidden">
+      <div class="panel-title-row">
+        <span class="panel-title">Tile Inspector</span>
+        <button id="btn-close-inspector" class="close-x" aria-label="Close tile inspector">×</button>
+      </div>
+      <div id="inspector-body" class="inspector-body"></div>
+    </div>
+  </aside>
+
+  <!-- Shared flow keeps temporary notices clear of the report controls. -->
+  <div id="map-status" class="map-status">
+    <!-- Locations recorded by the selected flood or fire report -->
+    <section id="map-incident" class="map-incident glass hidden" aria-label="Reported incident locations">
+      <div class="incident-header">
+        <div class="incident-summary" aria-live="polite" aria-atomic="true">
+          <strong id="incident-title">Flood damage</strong>
+          <span id="incident-detail"></span>
+        </div>
+        <div class="incident-controls">
+          <button id="btn-incident-prev" class="action-btn" title="Previous affected tile" aria-label="Previous affected tile">←</button>
+          <button id="btn-incident-next" class="action-btn" title="Next affected tile" aria-label="Next affected tile">→</button>
+          <button id="btn-incident-all" class="action-btn" title="Fit all reported locations on the map">All</button>
+          <button id="btn-incident-close" class="close-x" title="Dismiss report highlights" aria-label="Dismiss report highlights">×</button>
+        </div>
+      </div>
+      <div id="incident-guidance" class="incident-guidance">
+        <strong id="incident-site-name"></strong>
+        <p id="incident-overview"></p>
+        <details id="incident-explanation" class="incident-explanation">
+          <summary>Site readings and advice</summary>
+          <p id="incident-diagnosis"></p>
+          <p id="incident-recommendation"></p>
+        </details>
+        <div id="incident-actions" class="incident-actions"></div>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast glass hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Bottom Build Dock -->
+  <footer id="bottom-dock" class="glass">
+    <div class="dock-top">
+      <div id="category-tabs" class="category-tabs" role="group" aria-label="Building categories"></div>
+      <div id="advisor-bar" title="A little tip">
+        <button id="advisor-peek" class="advisor-peek" aria-label="Meet your city advisors" title="Meet your city advisors"></button>
+        <span id="forecast" class="forecast hidden"></span>
+        <span id="advisor-text">Welcome to Common Ground!</span>
+      </div>
+    </div>
+    <div id="tool-palette" class="tool-palette" role="group" aria-label="Buildings and tools"></div>
+    <div class="dock-bottom">
+      <div id="active-tool-banner" class="active-tool-banner hidden">
+        <span id="active-tool-label">Placing: Residential</span>
+        <button id="btn-cancel-tool" class="cancel-tool-btn" title="Exit Build Mode (Esc or Right-click)">✕ Done (Esc)</button>
+      </div>
+      <div id="tool-desc" class="tool-desc">Select a tool or building to place on the 3D grid.</div>
+    </div>
+  </footer>
+
+  <!-- Advisors: council inbox and illustrated briefings -->
+  <div id="council-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass council-box">
+      <div class="modal-header">
+        <div><p class="council-eyebrow">A few familiar faces</p><h2>Your valley council</h2></div>
+        <button id="btn-close-council" class="close-x" aria-label="Close council">×</button>
+      </div>
+      <p class="council-intro">Your team follows changing conditions. Open a report for the evidence and a place to start.</p>
+      <div id="council-roster" class="council-roster" role="group" aria-label="Filter reports by advisor"></div>
+      <div class="council-toolbar">
+        <button id="council-all" class="action-btn" aria-pressed="true">All reports</button>
+        <label><input id="council-auto" type="checkbox" checked /> Pop up new briefings</label>
+      </div>
+      <p class="council-pause-note">The clock pauses while a briefing or the council is open.</p>
+      <div id="council-reports" class="council-reports" aria-label="Advisor reports"></div>
+    </div>
+  </div>
+
+  <div id="advisor-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass advisor-briefing">
+      <div class="modal-header">
+        <p id="advisor-dateline" class="council-eyebrow"></p>
+        <button id="btn-close-advisor" class="close-x" aria-label="Dismiss advisor briefing">×</button>
+      </div>
+      <div class="advisor-briefing-grid">
+        <aside class="advisor-person">
+          <div id="advisor-portrait" class="advisor-portrait"></div>
+          <strong id="advisor-name"></strong>
+          <span id="advisor-role"></span>
+          <span id="advisor-latitude" class="advisor-latitude"></span>
+        </aside>
+        <section class="advisor-report">
+          <span id="advisor-severity" class="advisor-severity"></span>
+          <h2 id="advisor-modal-title"></h2>
+          <p id="advisor-voice" class="advisor-voice"></p>
+          <p id="advisor-message"></p>
+          <ul id="advisor-evidence" class="advisor-evidence"></ul>
+          <div class="advisor-recommendation"><h3>A place to start</h3><p id="advisor-recommendation"></p></div>
+        </section>
+      </div>
+      <div class="advisor-briefing-actions">
+        <button id="btn-advisor-map" class="primary-btn">Show on map</button>
+        <button id="btn-advisor-council" class="action-btn">Visit the council</button>
+        <button id="btn-advisor-dismiss" class="action-btn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget, Policies & Milestones Modal -->
+  <div id="budget-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass">
+      <div class="modal-header">
+        <h2>📊 City Budget, Green Policies &amp; Milestones</h2>
+        <button id="btn-close-budget" class="close-x" aria-label="Close dialog">×</button>
+      </div>
+      <div class="modal-grid">
+        <section>
+          <h3>Tax Rates</h3>
+          <div id="tax-controls"></div>
+
+          <h3>Municipal Maintenance</h3>
+          <div class="slider-row">
+            <label for="maintenance">Maintenance crews<strong id="maintenance-val"></strong></label>
+            <input type="range" id="maintenance" min="0" max="100" step="10" value="0" />
+          </div>
+          <p id="maintenance-note" class="budget-note"></p>
+
+          <h3>Monthly Balance</h3>
+          <div class="budget-lines">
+            <div><span>Tax Revenue</span><strong id="bud-tax" class="pos">+$0</strong></div>
+            <div><span>Farm Produce</span><strong id="bud-farm" class="pos">+$0</strong></div>
+            <div id="bud-lodge-row" class="hidden"><span>Tourism Lodges</span><strong id="bud-lodge" class="pos">+$0</strong></div>
+            <div id="bud-aid-row" class="hidden"><span>Regional Aid</span><strong id="bud-aid" class="pos">+$0</strong></div>
+            <div><span>Infrastructure &amp; Parks</span><strong id="bud-upkeep" class="neg">-$0</strong></div>
+            <div id="bud-aging-row" class="hidden"><span>… of which wear of old buildings</span><strong id="bud-aging" class="neg">-$0</strong></div>
+            <div><span>Local Services</span><strong id="bud-services" class="neg">-$0</strong></div>
+            <div><span>Green Policies</span><strong id="bud-policy" class="neg">-$0</strong></div>
+            <div id="bud-maintenance-row" class="hidden"><span>Municipal Maintenance</span><strong id="bud-maintenance" class="neg">-$0</strong></div>
+            <div id="bud-interest-row" class="hidden"><span>Loan Interest</span><strong id="bud-interest" class="neg">-$0</strong></div>
+            <div class="budget-total"><span>Net Monthly</span><strong id="bud-net">+$0</strong></div>
+          </div>
+          <h3>Town Loan</h3>
+          <div class="budget-lines">
+            <div><span>Debt</span><strong id="bud-loan">$0</strong></div>
+          </div>
+          <div class="loan-buttons">
+            <button id="btn-loan-take" class="action-btn" type="button">Borrow</button>
+            <button id="btn-loan-repay" class="action-btn" type="button">Repay</button>
+          </div>
+          <p id="bud-loan-note" class="budget-note"></p>
+          <p id="bud-services-note" class="budget-note"></p>
+          <p id="bud-tax-note" class="budget-note"></p>
+          <p id="bud-farm-note" class="budget-note"></p>
+        </section>
+
+        <section>
+          <h3>City Ordinances</h3>
+          <div id="policy-controls"></div>
+
+          <h3>City Milestones</h3>
+          <div id="milestones-list" class="milestones-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Valley / Initial Setup Screen -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass setup-box">
+      <div class="modal-header">
+        <h2>Welcome to the valley</h2>
+        <button id="btn-close-setup" class="close-x" aria-label="Close dialog">×</button>
+      </div>
+      <div class="setup-welcome">
+        <div>
+          <p class="setup-welcome-title">A town of your own.</p>
+          <p class="setup-subtitle">A few homes by the river, with room for people and nature to grow. Pick a valley and make it yours.</p>
+        </div>
+        <img src="assets/valley.svg" alt="A village with trees and a bridge beside a river" width="640" height="380" />
+      </div>
+      <div id="setup-views" class="setup-views hidden" role="group" aria-label="Valley options">
+        <button id="setup-new" class="action-btn active" aria-pressed="true" aria-controls="new-valley-section">New valley</button>
+        <button id="setup-saved" class="action-btn" aria-pressed="false" aria-controls="saved-valleys-section">Saved valleys</button>
+      </div>
+
+      <div id="saved-valleys-section" class="setup-panel hidden">
+        <div class="setup-section">
+          <label class="setup-label" for="saved-valleys">Saved game</label>
+          <select id="saved-valleys" class="setup-select" aria-describedby="saved-valley-detail"></select>
+        </div>
+        <p id="saved-valley-detail" class="setup-detail"></p>
+        <p class="setup-storage-note">Games save automatically in this browser.</p>
+        <div class="setup-footer">
+          <button id="btn-delete-valley" class="action-btn">Delete</button>
+          <button id="btn-open-valley" class="primary-btn">Open valley</button>
+        </div>
+      </div>
+
+      <div id="new-valley-section" class="setup-panel">
+        <div class="setup-section">
+          <label class="setup-label" for="valley-name">Valley name</label>
+          <div class="valley-name-row">
+            <input id="valley-name" class="valley-name" type="text" maxlength="40" />
+            <button id="btn-new-name" class="action-btn" type="button" title="Suggest another name">Suggest a name</button>
+          </div>
+        </div>
+        <div class="setup-options">
+          <div class="setup-section">
+            <label class="setup-label" for="size-select">Map size</label>
+            <div id="size-picker" class="size-picker" role="group" aria-label="Map size"></div>
+            <select id="size-select" class="setup-select compact-picker" aria-label="Map size"></select>
+          </div>
+          <div class="setup-section">
+            <label class="setup-label" for="climate-select">Climate</label>
+            <div id="climate-picker" class="climate-picker" role="group" aria-label="Climate"></div>
+            <select id="climate-select" class="setup-select compact-picker" aria-label="Climate" aria-describedby="climate-detail"></select>
+          </div>
+        </div>
+        <p id="climate-detail" class="setup-detail" aria-live="polite"></p>
+        <div class="setup-footer">
+          <button id="btn-open-guide-from-setup" class="action-btn">How to play</button>
+          <button id="btn-launch-valley" class="primary-btn">Start your valley</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome Tutorial & Mechanics Guide Modal -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass help-box">
+      <div class="modal-header">
+        <h2>🌿 Welcome to Common Ground — Mayor's Field Guide</h2>
+        <button id="btn-close-help" class="close-x" aria-label="Close dialog">×</button>
+      </div>
+      <div class="help-sections">
+        <div class="help-card">
+          <h3>🏘️ 1. Building a Living City</h3>
+          <ul>
+            <li><strong>Utilities First:</strong> Place a <strong>Water Pump</strong> directly next to the river, and <strong>Solar &amp; Wind</strong> (higher ground improves wind output) or a Thermal Plant for power.</li>
+            <li><strong>Wear:</strong> Power, water, service, transit and parking buildings cost more upkeep each year after their second year of full use. A small town wears them slower. Rebuild a worn one, or raise <strong>Municipal Maintenance</strong> in the Budget so they wear slower. Both remedies cost money: a worn building returns nothing when bulldozed and has a disposal cost.</li>
+            <li><strong>A small start:</strong> The treasury is tight. Begin with a few zones beside one short road, and add <strong>Farmland</strong> (no road, power or water needed) to sell produce to your first residents. Zones stay empty until the valley has power and water. A mistake is cheap to correct: Bulldoze returns 50% of the price of an empty lot or a building. Each milestone pays a grant. Garden Town and Biophilic City unlock compact, pricier power and water plants.</li>
+            <li><strong>The ground matters:</strong> Hillsides cost +30% per elevation step. Building over old-growth forest costs $60 more. <strong>Rocky ground</strong> must be cleared with Bulldoze first. With a build tool selected, the tool banner shows the real price of the tile under the cursor.</li>
+            <li><strong>Wildlife Reserves (from Garden Town):</strong> Protect land as it is, also rocky ground and old forest. Blocks of 9 or more tiles lift Wildlife. Homes, shops, industry and parking must stay 1 tile away, and removing protection costs $60 a tile, so choose the place with care.</li>
+            <li><strong>Water cycle:</strong> Ground color shows groundwater; larger pools mean deeper surface water, and their color runs from brown (polluted) to blue (clean). White stripes show snow awaiting thaw. Rain carries fertilizer and industrial waste downhill; forests absorb runoff and <strong>Wetland Marshes</strong> filter it.</li>
+            <li><strong>Density pays, with transit:</strong> A level 3 block earns about twice a level 2 block. A level 2 or 3 block with no transit nearby costs 1.5 times the services, so bring a Bus Stop or Subway before blocks grow.</li>
+            <li><strong>Scores have effects:</strong> When Neighbors stays under 40 for 3 months, homes empty one by one. Businesses under 40 does the same to shops and industry. Each January, each score at 80 or more pays a grant per resident.</li>
+            <li><strong>Weather:</strong> From year 3, some Januaries bring a forecast: a dry summer (no rain and a low river), an autumn storm (one month of heavy rain that pools in low ground) or a hard winter (snow stores until spring; 20% more power demand). Wetlands beside buildings take up flood water. Land beside the river keeps its groundwater while the river has water.</li>
+            <li><strong>Terrain &amp; hydro power:</strong> The Dry Steppe is flat, the Temperate Valley has rolling hills, and the Subarctic Fjord has mountains. Creeks run from the highest peaks to the river. A Hydro Station on the valley floor gives half power; beside a creek under a peak it gives up to 2.2 times, while the water beside it is deep enough. Terraforming resets soil and vegetation.</li>
+            <li><strong>Town loan:</strong> Borrow in the Budget window at 1% interest a month. A treasury below zero becomes debt, and at the limit the bank closes your ordinances.</li>
+            <li><strong>Landmark groves:</strong> After year 4, each old forest grove of 6 or more untouched tiles gets a name. It raises nearby land value and lodge income. Cut it under 6 tiles and the name is lost.</li>
+            <li><strong>Later choices:</strong> <strong>Allotment Gardens</strong> beside homes feed pollinators, and connected habitat near farms supplies pollination and pest control. <strong>Mixed-Use Blocks</strong> (Garden Town) put homes above shops so residents walk to work; they need transit nearby. <strong>Eco-Industry Parks</strong> (Biophilic City) give clean jobs at a high price. <strong>Tourism Lodges</strong> (Biophilic City) earn from the biodiversity of their adjacent reserve. Guests drive and can wear out small reserves; parks, Green Avenues and planted buffers increase capacity. Tourism jobs soften residents’ complaints.</li>
+            <li><strong>Roads &amp; Bridges:</strong> Drag Roads or <strong>Green Avenues</strong> in straight or 45° diagonal lines. Preview the route and total price, then release to build; <strong>Esc</strong> cancels. Nearby lots get road access, including at corners. Cross river tiles for 3D bridges, and climb 1-step hills with automatic sloped ramps. Blocked or unaffordable routes stay unbuilt.</li>
+            <li><strong>Move-In &amp; Staying:</strong> Zones start as empty lots. Citizens and companies only move in — and stay — when they have roads, power, water, clean air, and fair taxes. Click any tile to meet the neighbors!</li>
+            <li><strong>Public Transit vs. Cars:</strong> Car-dependent cities need asphalt <strong>Parking Lots</strong> (which hurt greenery). Build <strong>Bus Stops</strong> (cheap, shares roads) or 2+ <strong>Subway Stations</strong> (expensive &amp; noisy to dig, huge capacity) to slash cars &amp; parking need! <strong>Place matters:</strong> a lot serves drivers within 5 tiles, a garage within 8, and a bus stop or station only carries the people within its reach. In <strong>Transit &amp; parking</strong>, teal ground shows transit coverage and larger red corners mean more drivers without spaces.</li>
+          </ul>
+        </div>
+        <div class="help-card">
+          <h3>🦋 2. Biodiversity &amp; Wildlife Corridors</h3>
+          <ul>
+            <li><strong>Three Co-Dependent Pillars:</strong> <em>Citizens</em>, <em>Companies</em>, and <em>Organic Life</em> must all thrive together. Healthy nature raises land value and business tax yields.</li>
+            <li><strong>Avoid Fragmentation:</strong> Standard roads split habitats, while <strong>Green Avenues</strong> and <strong>Green Eco-Bridges</strong> carry traffic <em>and</em> connect wildlife corridors!</li>
+            <li><strong>Biome Synergy:</strong> Linking different habitats (<strong>River + Wetland + Forest + Wildflower Meadow + Park</strong>) multiplies local biodiversity for Pollinators, Songbirds, Aquatic life, and Urban Wildlife.</li>
+            <li><strong>Heat:</strong> Warm air drifts east and forest cooling drains downhill. Heat increases evaporation and fire risk. Warmth saves heating in cold climates, where trees also act as windbreaks.</li>
+            <li><strong>Pollution Scrubbing:</strong> Native Forests and Wetlands actively filter industrial smog and water runoff.</li>
+          </ul>
+        </div>
+        <div class="help-card">
+          <h3>🚧 3. Construction Disruption &amp; Pacing</h3>
+          <ul>
+            <li>Real urban growth is noisy! Building, bulldozing, terraforming, and upgrading emit temporary <strong>construction disruption</strong> (orange cones) for 2–3 months.</li>
+            <li>Relentless demolition or overbuilding right next to homes &amp; shops lowers happiness and can push neighbors to move out — pace your expansion and let neighborhoods settle!</li>
+          </ul>
+        </div>
+        <div class="help-card">
+          <h3>⛰️ 4. Terraforming, Overlays &amp; Controls</h3>
+          <ul>
+            <li><strong>Terraforming (Tools tab):</strong> Use <strong>Raise</strong>, <strong>Lower</strong> (down to level 0 floods into freshwater!), and <strong>Level</strong> (click &amp; drag flatten brush) to sculpt hills, plateaus, and canals.</li>
+            <li><strong>Map Overlays:</strong> Switch views on the left (Biodiversity, Greenery, Pollution, Land Value, Power/Water) — a live color legend appears below the buttons.</li>
+            <li><strong>Camera:</strong> Drag the map (with Inspect selected), right-drag, or <strong>WASD</strong> to pan. <strong>Q/E</strong> to rotate, <strong>Scroll</strong> to zoom, <strong>Space</strong> to pause.</li>
+            <li><strong>Why did a score change?</strong> Click any score on the right, or click a tile and open Land Value, Greenery, Pollution or Biodiversity. Each list shows every term that adds to or subtracts from the number.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="help-footer">
+        <button id="btn-start-playing" class="primary-btn">🌱 Start Building My Valley</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (classic tags for zero-CORS offline/file:// compatibility) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/overlays.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/advisors.js"></script>
+  <script src="js/advisor-portraits.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/stories.js"></script>
+  <script src="js/scene-batches.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/advisor-panel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

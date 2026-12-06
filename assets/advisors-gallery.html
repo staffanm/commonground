@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Faces of the valley · Common Ground</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f8f3e2; color: #234b36; font: 14px 'Trebuchet MS', system-ui, sans-serif; }
+    main { max-width: 1080px; margin: auto; padding: 48px 30px; }
+    .eyebrow { color: #4b753a; font-size: 11px; font-weight: bold; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 12px 0; font: 48px Georgia, serif; font-weight: normal; letter-spacing: -.04em; }
+    .intro { max-width: 600px; line-height: 1.7; color: #566c46; }
+    .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 36px; }
+    input, button { padding: 10px 12px; border: 1px solid #b8c89c; border-radius: 9px; background: #fff7e2; color: inherit; font: inherit; }
+    input { width: 120px; } button { cursor: pointer; background: #dcebc6; }
+    h2 { margin: 36px 0 8px; font: 28px Georgia, serif; font-weight: normal; }
+    .latitude { color: #4b753a; font-size: 12px; }
+    .portraits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    figure { margin: 0; padding: 8px 8px 12px; border: 1px solid #bdcba6; border-radius: 14px; background: #fff9e9; }
+    svg { display: block; width: 100%; height: auto; border-radius: 9px; }
+    figcaption { display: flex; flex-direction: column; gap: 5px; padding: 10px 4px 0; }
+    figcaption strong { font-size: 13px; } figcaption span { font-size: 10px; color: #566c46; line-height: 1.4; }
+    footer { border-top: 1px solid #bdcba6; margin-top: 40px; padding-top: 20px; color: #566c46; font-size: 12px; line-height: 1.6; }
+    @media (max-width: 640px) { main { padding: 28px 18px; } h1 { font-size: 38px; } .portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Common Ground · Character study</p>
+    <h1>Faces of the valley.</h1>
+    <p class="intro">Ten people, six landscapes. A little warmth and a familiar face when your city needs a hand. Every valley’s seed creates its own council; latitude changes their wardrobe and surroundings.</p>
+    <form class="toolbar" id="controls"><label for="seed">Valley seed</label><input id="seed" type="number" value="42" step="1" /><button>Meet another council</button><button type="button" id="reroll">New seed</button><button type="button" id="download">Download portraits as SVG</button></form>
+    <div id="gallery"></div>
+    <footer>Drawn entirely with SVG. Identity, age, features and names are independent of latitude. Clothing, outdoor equipment and landscapes adapt to the setting. No network request, model download or API key is needed.</footer>
+  </main>
+  <script src="../js/config.js"></script>
+  <script src="../js/advisors.js"></script>
+  <script src="../js/advisor-portraits.js"></script>
+  <script>
+    const CB = window.CityBuilder;
+    function draw() {
+      const seed = Number(document.getElementById('seed').value) || 0;
+      const roster = CB.createAdvisorRoster(seed);
+      document.getElementById('gallery').innerHTML = Object.values(CB.CLIMATES).map(climate =>
+        `<section><h2>${climate.name}</h2><p class="latitude">${climate.lat} · Same people, clothes suited to the day</p><div class="portraits">${roster.map((person, i) =>
+          `<figure>${CB.advisorPortraitSVG(person, climate.id, ['calm', 'concerned', 'hopeful'][i % 3])}<figcaption><strong>${person.name}</strong><span>${CB.ADVISOR_BY_ID[person.id].title}</span></figcaption></figure>`).join('')}</div></section>`).join('');
+    }
+    document.getElementById('controls').addEventListener('submit', event => { event.preventDefault(); draw(); });
+    document.getElementById('reroll').addEventListener('click', () => { document.getElementById('seed').value = Math.floor(Math.random() * 100000); draw(); });
+    document.getElementById('download').addEventListener('click', () => {
+      const seed = Number(document.getElementById('seed').value) || 0;
+      const url = URL.createObjectURL(new Blob([CB.advisorContactSheetSVG(seed)], {type: 'image/svg+xml'}));
+      const link = document.createElement('a'); link.href = url; link.download = `common-ground-advisors-${seed}.svg`;
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    draw();
+  </script>
+</body>
+</html>
